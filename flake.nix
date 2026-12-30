@@ -1,38 +1,31 @@
 {
-  description = "A very basic flake";
+  description = "A very basic Rust flake";
 
   inputs = {
-		nixpkgs.url = "github:nixos/nixpkgs?ref=nixos-unstable";
-	};
+    nixpkgs.url = "github:nixos/nixpkgs?ref=nixos-unstable";
+  };
 
-	outputs = { self, nixpkgs }: let 
-		pkgs = nixpkgs.legacyPackages."x86_64-linux";
-	in {
-		devShells."x86_64-linux".default = pkgs.mkShell {
-			buildInputs = with pkgs; [
-				# Base Pkgs
-				cargo rustc rustfmt clippy rust-analyzer rustlings
-				# Rust lib
-				# Vimjoyer video example
-				# glib
-			];
+  outputs =
+    { self, nixpkgs }:
+    let
+      pkgs = nixpkgs.legacyPackages."x86_64-linux";
+    in
+    {
+      devShells."x86_64-linux".default = pkgs.mkShell {
+        buildInputs = with pkgs; [
+          cargo
+          rustc
+          rustfmt
+          clippy
+          rust-analyzer
+          rustlings
+        ];
 
-			nativeBuildInputs = [ pkgs.pkg-config];
+        nativeBuildInputs = [ pkgs.pkg-config ];
 
-			env.RUST_SRC_PATH = "${pkgs.rust.packages.stable.rustPlatform.rustLibSrc}";
+        env.RUST_SRC_PATH = "${pkgs.rust.packages.stable.rustPlatform.rustLibSrc}";
 
-			shellHook = ''
-    export LD_LIBRARY_PATH="$LD_LIBRARY_PATH:${with pkgs; lib.makeLibraryPath [
-      libGL
-      libxkbcommon
-      wayland
-      xorg.libX11
-      xorg.libXcursor
-      xorg.libXrandr
-      xorg.libXi
-    ]}"
-  '';
-		};
+      };
 
-	};
+    };
 }
